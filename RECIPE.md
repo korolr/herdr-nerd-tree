@@ -25,10 +25,13 @@ Left to right: the sidebar (268 px, `chrome` background), then the work area.
   `ansi1`), then the row's right end (below).
 - **Tab row**, 26 px, radius 7, 12.5 px text: its 18 px program icon sits
   exactly under the space's avatar (31 px from the row's left edge), 7 px, the
-  name (`Z` appended when zoomed), then the right end. A tab with several agents
+  name as Herdr's tab bar shows it (an unnamed tab follows its agent's live
+  title, else its program's name; `Z` appended when zoomed), then the right
+  end. A tab with several agents
   folded shows two overlapping 12 px icons and "N agents" in `dim` 11 px.
 - **Terminal row** (an opened tab's terminals), 26 px: icon under the tab's
-  name (25 px further in than the tab's icon), name, right end.
+  name (25 px further in than the tab's icon), name (the pane's own name if it
+  was given one, else the agent's title or the program), right end.
 - **Right end of every row**, gap 4: the fold arrow (only on a tab with several
   terminals), a 10 px status slot, a 12 px action slot. The slots are always
   there, so statuses and `×` line up down the list.
@@ -66,23 +69,27 @@ Left to right: the sidebar (268 px, `chrome` background), then the work area.
 
 ## Built from
 
-- `layouts/herdr-nerd-tree.json`: Herdr's `main` (0.1.13) with the `spaces`
+- `layouts/herdr-nerd-tree.json`: Herdr's classic `main` (0.1.13; the default
+  until 0.1.19 replaced it) with the `spaces`
   block's mod set to `nerd-tree` and the `tabs` block's to `nerd-tree-tabs`
   (props `{ "chips": true }`). Nothing else differs.
-- `mods/nerd-tree`: a clone of the shipped `spaces` mod. `mod.json` has
+- `mods/nerd-tree`: a clone of the shipped `spaces` mod (0.1.21). `mod.json` has
   `"focusable": true`. It reads `spaces()`, `panes()`, `agents()`,
   `machines()`, `layout()`, `shared("space.colors")`; runs `space.select`,
   `space.move`, `space.new`, `tab.select`, `tab.move`, `tab.close`,
   `tab.rename`, `pane.focus`, `pane.go`; opens the `menu` and `new-menu`
-  overlays. Programs: `git status --porcelain=v2 --branch` and `git rev-parse`
-  in each space's folder, only when the answer could have changed (a
+  overlays. Programs: `git rev-parse`, `git symbolic-ref -q HEAD` and
+  `git rev-list --left-right --count HEAD...@{upstream}` in each space's
+  folder, six folders at a time, only when the answer could have changed (a
   `watchFolder` on local repos, a finished program, a moved space, a minute
   with the window in front); `hc machine ls` every 15 s; `hc machine rm`/`add`
   from Connect only. Keyboard: a `FocusHandle` on the root
   (`track_focus`, `on_key_down`), `nextCommand()` "focus", a `ScrollHandle`
   on the list and `scroll_to_item`. Rows the cursor walks are recorded while
-  rendering, in screen order, with their index among the list's children.
-- `mods/nerd-tree-tabs`: a clone of the shipped `tabs` mod, renamed, with the
+  rendering, in screen order, with their index among the list's children;
+  the shown tab's row (else its space's) is scrolled into view from the same
+  record when it or its index changes, and when the list resizes.
+- `mods/nerd-tree-tabs`: a clone of the shipped `tabs` mod (0.1.21), renamed, with the
   `chips` prop and command; its window-button SVGs.
 - `keys.json`: `cmd-shift-e` → `nerd-tree.focus`, `cmd-shift-t` →
   `nerd-tree-tabs.chips`.
@@ -100,8 +107,11 @@ Left to right: the sidebar (268 px, `chrome` background), then the work area.
 - Names: `nerd-tree` and `nerd-tree-tabs` must not collide with Herdr's
   shipped mods or with Nagell/herdr-nested-tabs (`nested-tabs`, `tabs-bar`),
   which people may have installed alongside.
-- Built on 0.1.13 copies; used on 0.1.15. A newer Herdr's `spaces`/`tabs`
-  changes are not picked up by these clones.
+- Clones of 0.1.21's `spaces`/`tabs`. A newer Herdr's changes to them are not
+  picked up: merge them in (base: the version in `mod.json`'s `cloned_from`).
+- `localStorage.getItem` returns `undefined` for an unset key on 0.1.21:
+  test with `== null` or `??`, never `=== null`.
+- A tab row's local names must not shadow the module's `label()`.
 
 ## Done when
 

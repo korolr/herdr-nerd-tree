@@ -59,13 +59,16 @@ tab to rename it, drag to reorder, right-click for the menu, middle-click or
 A sidebar mod in Herdr can run programs and fetch URLs with your permissions,
 so here is all of it:
 
-- `git status --porcelain=v2 --branch` and `git rev-parse` in each space's
-  folder, for the branch and ahead/behind — read-only (`--no-optional-locks`),
-  and only when its answer could have changed: the repo changed on disk (a
+- `git rev-parse` (its top level and git folder), `git symbolic-ref -q HEAD`
+  and `git rev-list --left-right --count HEAD...@{upstream}` in each space's
+  folder, for the repo, branch and ahead/behind — ref-only reads that neither
+  scan the worktree nor write under `.git`, at most six folders at a time,
+  and only when the answer could have changed: the repo changed on disk (a
   file watch), a program or agent in that space finished, the space moved to
   another folder, or a minute passed while the window is in front.
 - `hc machine ls` every 15 s, for the machine headers; `hc machine rm` + `add`
-  only when you click Connect on a machine that was rebuilt.
+  only when you click Connect on a machine that was rebuilt. A machine that
+  needs a login shows the `hc machine login` command to copy; nothing runs it.
 
 No network, no scripts of its own, nothing written outside Herdr's own state.
 The same calls Herdr's shipped sidebar makes.
@@ -80,21 +83,33 @@ Read ~/.config/herdr-app/AGENTS.md, then add this layout: github.com/korolr/herd
 
 or copy `layouts/` and `mods/` into `~/.config/herdr-app/`, merge `keys.json`
 into yours, and switch to it with `cmd-shift-l`. Your own layout stays as it
-was. Built from Herdr's `main` 0.1.13, used on 0.1.15.
+was. Made for herdr-app 0.1.21: its mods are 0.1.21's `spaces` and `tabs`
+with the changes below. Since 0.1.19 Herdr's default layout is a different
+one (`sheet-side`); this layout keeps the classic one it replaced, whose
+`workspace-chrome`, `agents` and `workspace-status` mods Herdr still ships for
+personal layouts.
 
 ## What changed from upstream
 
 This is a modified copy (Apache-2.0, section 4b) of Herdr's shipped `main`
-layout, `spaces` and `tabs` mods (herdr-app 0.1.13), by way of
-Nagell/herdr-nested-tabs at `6b7b1db`. The changes:
+layout (the classic one, as of herdr-app 0.1.13 to 0.1.18) and its `spaces` and
+`tabs` mods (herdr-app 0.1.21). It started from 0.1.13 copies by way of
+Nagell/herdr-nested-tabs at `6b7b1db`, and was brought up to 0.1.21 by merging
+Herdr's own changes to those two mods into it. The changes:
 
 - `spaces` → `mods/nerd-tree`: the agent details and the three scripts behind
   them (`claude-info.py`, `codex-info.py`, `subagents.sh`) removed; status and
   the tab fold arrow moved to the row's right end; the left status column and
   the empty fold-arrow column removed; keyboard navigation added
-  (`"focusable": true`).
+  (`"focusable": true`). Tabs are named as Herdr's tab bar names them (an
+  unnamed tab follows its agent's title, else its program; its own name is
+  only its number), and a terminal row uses the name a pane was given
+  (`pane.rename`) first. The list brings the shown tab's row into view, as
+  Herdr's sidebar does for the active space.
 - `tabs` → `mods/nerd-tree-tabs`: renamed (its asset paths and its command
-  with it). The layout passes `chips: true`, so the tab chips stay.
+  with it). The layout passes `chips: true`, so the tab chips stay; an unset
+  choice reads as the prop (on 0.1.21 an unset `localStorage` key is
+  `undefined`, which the 0.1.13 copy took for "hidden").
 - `main` → `layouts/herdr-nerd-tree.json`: `spaces` and `tabs` replaced by the
   two mods above, nothing else.
 
